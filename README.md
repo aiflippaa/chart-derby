@@ -6,7 +6,7 @@ rises the most (in %) wins. Live prices come from CoinGecko.
 
 Betting uses **test "Derby USDC" on Solana devnet**. It has no real value.
 
-**Live app:** https://solderby.netlify.app · **Track:** Consumer Apps (CoinGecko x Superteam Long Tail hackathon)
+**Live app:** https://solderby.netlify.app · **Demo video:** https://youtu.be/MO3xZLxaWP8 · **Track:** Consumer Apps (CoinGecko x Superteam Long Tail hackathon)
 
 All code in this repo was written during the hackathon (Dec 2026).
 
