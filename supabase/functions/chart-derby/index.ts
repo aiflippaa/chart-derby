@@ -864,28 +864,52 @@ async function handleBetBuild(req: Request) {
 }
 
 /** Strictly checks a player-signed bet before the vault adds its fee signature. */
-function inspectBetTx(tx: Transaction, vaultPk: PublicKey, mint: PublicKey, vaultAta: PublicKey) {
-  const bad = () =>
-    new ApiError(400, "bad_transaction", "That bet doesn't match what we built. Please place it again.");
-  if (!tx.feePayer?.equals(vaultPk) || tx.instructions.length !== 2 || tx.signatures.length !== 2) throw bad();
-  // The vault must never be asked to authorize anything except the network fee.
-  for (const ix of tx.instructions) {
-    for (const k of ix.keys) if (k.pubkey.equals(vaultPk)) throw bad();
-  }
-  const [xfer, memo] = tx.instructions;
-  if (!xfer.programId.equals(TOKEN_PROGRAM_ID) || xfer.keys.length !== 4) throw bad();
-  const data = Buffer.from(xfer.data);
-  if (data.length !== 10 || data[0] !== 12 || data[9] !== USDC_DECIMALS) throw bad(); // TransferChecked
-  const [source, m, dest, owner] = xfer.keys.map((k) => k.pubkey);
-  if (!m.equals(mint) || !dest.equals(vaultAta) || source.equals(vaultAta) || !xfer.keys[3].isSigner) throw bad();
-  const amount = Number(data.readBigUInt64LE(1));
-  if (amount < MIN_BET || amount > MAX_BET) throw bad();
+// Wallets may add safety or fee instructions (Solflare transaction protection,
+// compute budget). Those are allowed as long as they cannot move funds or make
+// the vault sign for anything beyond the network fee.
+const COMPUTE_BUDGET_ID = new PublicKey("ComputeBudget111111111111111111111111111111");
+const LIGHTHOUSE_ID = new PublicKey("L2TExMFKdjpN9kozasaurPtRpbs6nc3FvcBGe8Fn5Cw");
+const MAX_PRIORITY_MICROLAMPORTS = 200_000n;
 
-  if (!memo.programId.equals(MEMO_PROGRAM_ID) || memo.keys.length !== 1 || !memo.keys[0].pubkey.equals(owner)) {
-    throw bad();
+function inspectBetTx(tx: Transaction, vaultPk: PublicKey, mint: PublicKey, vaultAta: PublicKey) {
+  const bad = (why: string) => {
+    console.log("bet tx rejected:", why, tx.instructions.map((ix) => ix.programId.toBase58()).join(","));
+    return new ApiError(400, "bad_transaction", "That bet doesn't match what we built. Please place it again.");
+  };
+  if (!tx.feePayer?.equals(vaultPk)) throw bad("fee payer");
+  if (tx.signatures.length !== 2) throw bad(`signers ${tx.signatures.length}`);
+
+  const core: TransactionInstruction[] = [];
+  for (const ix of tx.instructions) {
+    if (ix.programId.equals(COMPUTE_BUDGET_ID)) {
+      const d = Buffer.from(ix.data);
+      if (d[0] === 3 && d.length >= 9 && d.readBigUInt64LE(1) > MAX_PRIORITY_MICROLAMPORTS) throw bad("priority fee");
+      if (![1, 2, 3, 4].includes(d[0])) throw bad("compute budget type");
+      continue;
+    }
+    if (ix.programId.equals(LIGHTHOUSE_ID)) {
+      for (const k of ix.keys) if (k.pubkey.equals(vaultPk) && (k.isSigner || k.isWritable)) throw bad("guard uses vault");
+      continue;
+    }
+    // The vault must never be asked to authorize anything except the network fee.
+    for (const k of ix.keys) if (k.pubkey.equals(vaultPk)) throw bad("vault in instruction");
+    core.push(ix);
   }
+  if (core.length !== 2) throw bad(`core ${core.length}`);
+
+  const xfer = core.find((ix) => ix.programId.equals(TOKEN_PROGRAM_ID));
+  const memo = core.find((ix) => ix.programId.equals(MEMO_PROGRAM_ID));
+  if (!xfer || !memo || xfer.keys.length !== 4) throw bad("transfer/memo");
+  const data = Buffer.from(xfer.data);
+  if (data.length !== 10 || data[0] !== 12 || data[9] !== USDC_DECIMALS) throw bad("transfer data"); // TransferChecked
+  const [source, m, dest, owner] = xfer.keys.map((k) => k.pubkey);
+  if (!m.equals(mint) || !dest.equals(vaultAta) || source.equals(vaultAta) || !xfer.keys[3].isSigner) throw bad("transfer accounts");
+  const amount = Number(data.readBigUInt64LE(1));
+  if (amount < MIN_BET || amount > MAX_BET) throw bad("amount");
+
+  if (memo.keys.length !== 1 || !memo.keys[0].pubkey.equals(owner)) throw bad("memo signer");
   const match = BET_MEMO.exec(Buffer.from(memo.data).toString("utf8"));
-  if (!match) throw bad();
+  if (!match) throw bad("memo text");
   return { owner, amount, raceId: Number(match[1]), horseIndex: Number(match[2]) };
 }
 
