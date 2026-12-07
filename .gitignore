@@ -1,0 +1,41 @@
+# Dependencies
+node_modules
+
+# Lockfiles
+bun.lock
+
+# Environment files — never commit secrets
+.env
+.env.*
+!.env.example
+
+# Contracts (Anchor / Rust)
+contracts/node_modules
+contracts/target/debug
+contracts/target/release
+contracts/target/sbpf-solana-solana
+contracts/target/.rustc_info.json
+
+# Program deploy keypair, upgrade authority and wallet keypairs — NEVER commit
+contracts/target/deploy/*-keypair.json
+contracts/target/wallet
+contracts/target/wallet/
+*-keypair.json
+wallet.json
+resolver.json
+vault.json
+vault*.json
+*.secret
+contracts/.anchor
+
+# Vite
+.vite
+
+# Build output
+dist
+
+# Cache
+cache
+
+# OS files
+.DS_Store

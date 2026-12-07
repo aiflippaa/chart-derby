@@ -1,0 +1,364 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Chart Derby design system — "race-day program".
+  Warm paper base, turf green track, racing-red accent, bold ink outlines with
+  hard offset shadows. All colors are HSL triplets consumed via hsl(var(--x)).
+*/
+
+@layer base {
+  :root {
+    --font-display: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', ui-monospace, monospace;
+
+    /* Paper + ink */
+    --background: 41 62% 94%;
+    --foreground: 152 32% 10%;
+    --card: 42 70% 98%;
+    --card-foreground: 152 32% 10%;
+    --popover: 42 70% 98%;
+    --popover-foreground: 152 32% 10%;
+    --ink: 152 32% 10%;
+
+    /* Racing red */
+    --primary: 4 80% 50%;
+    --primary-foreground: 42 70% 98%;
+
+    /* Winner's gold */
+    --gold: 44 96% 55%;
+    --gold-foreground: 152 32% 10%;
+
+    --secondary: 40 45% 88%;
+    --secondary-foreground: 152 32% 10%;
+    --muted: 40 40% 89%;
+    --muted-foreground: 150 10% 34%;
+    --accent: 44 96% 55%;
+    --accent-foreground: 152 32% 10%;
+
+    /* Price direction */
+    --up: 146 64% 30%;
+    --down: 4 74% 46%;
+
+    /* Track */
+    --turf: 132 46% 36%;
+    --turf-stripe: 132 44% 41%;
+    --rail: 42 70% 98%;
+    --dirt: 30 46% 62%;
+
+    /* Horse + jockey sprite */
+    --horse-coat: 22 50% 34%;
+    --horse-coat-dark: 20 46% 22%;
+    --horse-mane: 20 40% 12%;
+    --horse-hoof: 20 20% 10%;
+    --jockey-skin: 28 62% 72%;
+
+    /* Silks (lane colors) */
+    --silk-1: 4 80% 50%;
+    --silk-2: 220 78% 48%;
+    --silk-3: 44 96% 52%;
+    --silk-4: 162 70% 34%;
+    --silk-5: 272 52% 50%;
+
+    --destructive: 4 74% 46%;
+    --destructive-foreground: 42 70% 98%;
+    --border: 152 32% 10%;
+    --hairline: 38 30% 78%;
+    --input: 38 30% 78%;
+    --ring: 4 80% 50%;
+
+    --radius: 1rem;
+
+    --shadow-pop: 4px 4px 0 hsl(var(--ink));
+    --shadow-pop-sm: 2px 2px 0 hsl(var(--ink));
+    --shadow-soft: 0 1px 0 hsl(30 40% 30% / 0.06), 0 18px 40px -20px hsl(30 45% 25% / 0.35);
+    --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-body);
+    background-image:
+      radial-gradient(hsl(var(--hairline) / 0.55) 1px, transparent 1px);
+    background-size: 18px 18px;
+    overscroll-behavior-y: none;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .font-display { font-family: var(--font-display); }
+  .font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  .ticket {
+    background-color: hsl(var(--card));
+    border: 2px solid hsl(var(--ink));
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .checker {
+    background-image:
+      linear-gradient(45deg, hsl(var(--ink)) 25%, transparent 25%),
+      linear-gradient(-45deg, hsl(var(--ink)) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, hsl(var(--ink)) 75%),
+      linear-gradient(-45deg, transparent 75%, hsl(var(--ink)) 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    background-color: hsl(var(--rail));
+  }
+
+  .turf {
+    background-color: hsl(var(--turf));
+    background-image: repeating-linear-gradient(
+      90deg,
+      hsl(var(--turf)) 0 28px,
+      hsl(var(--turf-stripe)) 28px 56px
+    );
+  }
+
+  .photo-film {
+    background-color: hsl(40 30% 90%);
+    background-image: repeating-linear-gradient(
+      90deg,
+      hsl(var(--ink) / 0.06) 0 1px,
+      transparent 1px 12px
+    );
+  }
+
+  .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+}
+
+/* Wallet adapter modal, restyled to the race-day program (no default purple). */
+.wallet-adapter-modal-wrapper {
+  background-color: hsl(var(--card));
+  border: 2px solid hsl(var(--ink));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+  font-family: var(--font-body);
+}
+.wallet-adapter-modal-overlay { background: hsl(var(--ink) / 0.45); }
+.wallet-adapter-modal-title {
+  color: hsl(var(--ink));
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.wallet-adapter-modal-button-close { background-color: hsl(var(--muted)); }
+.wallet-adapter-modal-button-close svg { fill: hsl(var(--ink)); }
+.wallet-adapter-modal-list .wallet-adapter-button {
+  color: hsl(var(--ink));
+  font-family: var(--font-body);
+  font-weight: 700;
+  border-radius: calc(var(--radius) - 4px);
+}
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
+  background-color: hsl(var(--secondary));
+}
+.wallet-adapter-modal-list-more { color: hsl(var(--ink)); font-family: var(--font-body); }
+.wallet-adapter-modal-list-more svg { fill: hsl(var(--ink)); }
+.wallet-adapter-modal-middle-button {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: 2px solid hsl(var(--ink));
+  border-radius: 9999px;
+}
+.wallet-adapter-button-end-icon,
+.wallet-adapter-button-start-icon { margin-left: 0; }
+.wallet-adapter-modal-list li:not(:first-of-type) { margin-top: 2px; }
+.wallet-adapter-modal-wrapper .wallet-adapter-button .wallet-adapter-button-end-icon + span,
+.wallet-adapter-modal-list .wallet-adapter-button span { color: hsl(var(--muted-foreground)); }
+
+@keyframes gallop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-3px) rotate(-2deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-2px) rotate(1.5deg); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+@keyframes stamp-in {
+  0% { opacity: 0; transform: scale(1.8) rotate(-14deg); }
+  70% { opacity: 1; transform: scale(0.94) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+}
+
+.animate-gallop { animation: gallop 0.42s linear infinite; }
+.animate-pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
+.animate-stamp { animation: stamp-in 0.5s var(--ease-out) 0.6s both; }
+
+/* ---------- Horse sprite (SVG, transform/opacity animation only) ---------- */
+.hs-coat { fill: hsl(var(--horse-coat)); }
+.hs-coat-dark { fill: hsl(var(--horse-coat-dark)); }
+.hs-mane { fill: hsl(var(--horse-mane)); }
+.hs-hoof { fill: hsl(var(--horse-hoof)); }
+.hs-skin { fill: hsl(var(--jockey-skin)); }
+.hs-gold { fill: hsl(var(--gold)); }
+.hs-cloth { fill: hsl(var(--card)); }
+.hs-num { fill: hsl(var(--ink)); }
+.hs-initials { fill: hsl(var(--primary-foreground)); }
+.hs-shadow { fill: hsl(var(--ink) / 0.16); }
+.hs-leg { fill: none; stroke: hsl(var(--horse-coat)); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+.hs-leg-far { fill: none; stroke: hsl(var(--horse-coat-dark)); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.hs-outline { stroke: hsl(var(--ink)); stroke-width: 0.9; stroke-linejoin: round; }
+.hs-breeches { fill: none; stroke: hsl(var(--card)); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.hs-breeches-edge { fill: none; stroke: hsl(var(--ink)); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.hs-rein { fill: none; stroke: hsl(var(--ink)); stroke-width: 0.8; }
+.hs-glow-stop-a { stop-color: hsl(var(--gold)); stop-opacity: 0.8; }
+.hs-glow-stop-b { stop-color: hsl(var(--gold)); stop-opacity: 0; }
+
+.hs { --stride: 0.5s; }
+.hs-frame-b { opacity: 0; }
+.hs-dust, .hs-trail { display: none; }
+
+.hs-run .hs-frame-a { animation: hs-frame-a var(--stride) steps(1, end) infinite; }
+.hs-run .hs-frame-b { animation: hs-frame-b var(--stride) steps(1, end) infinite; }
+.hs-run .hs-bob { animation: hs-bob var(--stride) ease-in-out infinite; will-change: transform; }
+.hs-run .hs-dust { display: block; }
+.hs-glow { animation: hs-glow 2.2s ease-in-out infinite; }
+
+.hs-dust {
+  position: absolute;
+  left: 6%;
+  bottom: 12%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.hs-dust span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: hsl(var(--dirt) / 0.7);
+  opacity: 0;
+  animation: hs-dust calc(var(--stride) * 2.4) ease-out infinite;
+  animation-delay: calc(var(--stride) * var(--i) * -0.8);
+}
+
+.hs-trail {
+  display: block;
+  position: absolute;
+  right: 78%;
+  top: 22%;
+  width: 62px;
+  height: 34px;
+  pointer-events: none;
+  transform-origin: right center;
+  animation: hs-trail 1.8s ease-out both;
+}
+.hs-trail i {
+  position: absolute;
+  right: 0;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(to left, var(--trail), transparent);
+}
+.hs-trail i:nth-child(1) { top: 2px; width: 62px; }
+.hs-trail i:nth-child(2) { top: 15px; width: 46px; }
+.hs-trail i:nth-child(3) { top: 28px; width: 56px; }
+
+@keyframes hs-frame-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes hs-frame-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes hs-bob {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -3px, 0) rotate(-1.5deg); }
+}
+@keyframes hs-dust {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.35); }
+  18% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate3d(-34px, -9px, 0) scale(1.5); }
+}
+@keyframes hs-trail {
+  0% { opacity: 0; transform: scaleX(0.2); }
+  15% { opacity: 0.95; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1.15); }
+}
+@keyframes hs-glow {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* ---------- Photo finish: camera flash + confetti ---------- */
+.photo-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: hsl(var(--card));
+  animation: photo-flash 0.9s ease-out both;
+}
+.confetti {
+  position: absolute;
+  z-index: 20;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.confetti span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 2px;
+  opacity: 0;
+  background: var(--c);
+  animation: confetti-burst 1.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: var(--d);
+}
+@keyframes photo-flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+@keyframes confetti-burst {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6); }
+  55% { opacity: 1; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(1); }
+  100% { opacity: 0; transform: translate3d(calc(var(--dx) * 1.1), calc(var(--dy) + 70px), 0) rotate(calc(var(--rot) * 1.6)) scale(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gallop, .animate-pulse-dot { animation: none; }
+  .hs-run .hs-frame-a,
+  .hs-run .hs-frame-b,
+  .hs-run .hs-bob,
+  .hs-glow,
+  .confetti span,
+  .photo-flash { animation: none; }
+  .hs-run .hs-frame-b { opacity: 0; }
+  .hs-run .hs-dust,
+  .hs-trail,
+  .confetti,
+  .photo-flash { display: none; }
+}
