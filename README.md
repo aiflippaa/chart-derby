@@ -13,7 +13,7 @@ All code in this repo was written during the hackathon (Dec 2026).
 ## Screenshots
 
 
-| Live race | Bet slip | Photo finish | Your tickets |
+| Live race | Bet slip | You called it | Official winner |
 | --- | --- | --- | --- |
 | ![race](docs/race.png) | ![bet](docs/bet.png) | ![finish](docs/finish.png) | ![tickets](docs/tickets.png) |
 
